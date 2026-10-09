@@ -1,15 +1,38 @@
-gitUSE GD2C_2026
+USE GD2C_2026
+GO
+
+IF SCHEMA_ID('LAS_DIVINAS') IS NULL
+BEGIN
+    EXEC('CREATE SCHEMA LAS_DIVINAS;');
+END
 GO
 
 -- 1) LOCALIDAD /PROVINCIA
 
 CREATE TABLE LAS_DIVINAS.Provincia (
 	Provincia_Nombre NVARCHAR(255) PRIMARY KEY
-)
+);
+GO
 
 CREATE TABLE LAS_DIVINAS.Localidad (
 	Localidad_Id BIGINT IDENTITY(1,1) PRIMARY KEY,
 	Localidad_Nombre NVARCHAR(255),
 	Localidad_Provincia NVARCHAR(255),
 	FOREIGN KEY (provincia) REFERENCES DB_2025.Provincia(provincia_nombre)
+);
+GO
+
+-- 2) CLIENTE
+
+CREATE TABLE LAS_DIVINAS.Cliente (
+	Cliente_Nro BIGINT IDENTITY(1,1) PRIMARY KEY,
+	Cliente_Nombre NVARCHAR(255),
+	Cliente_Apellido NVARCHAR(255),
+	Cliente_Dni BIGINT,
+	Cliente_Telefono BIGINT,
+	Cliente_Email NVARCHAR(255),
+	Cliente_Direccion NVARCHAR(255),
+	Cliente_Localidad NVARCHAR(255)
 )
+GO
+
