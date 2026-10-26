@@ -79,7 +79,7 @@ IF OBJECT_ID('LAS_DIVINAS.Provincia', 'U')                 IS NOT NULL DROP TABL
 GO
 
 
--- Dropear y recrear el esquema limpio
+-- Crea el esquema del grupo si todavía no existe
 IF SCHEMA_ID('LAS_DIVINAS') IS NULL
 BEGIN
     EXEC('CREATE SCHEMA LAS_DIVINAS;');
@@ -221,6 +221,7 @@ CREATE TABLE LAS_DIVINAS.Producto (
     Producto_Descripcion       VARCHAR(255), 
     Producto_Precio            NUMERIC(38,2),
     Producto_Nro_Tipo_Producto INT,
+    CONSTRAINT CK_Producto_Precio CHECK (Producto_Precio >= 0),
     FOREIGN KEY (Producto_Nro_Tipo_Producto) REFERENCES LAS_DIVINAS.Tipo_Producto(Tipo_Producto_Nro)
 );
 GO
@@ -266,6 +267,7 @@ CREATE TABLE LAS_DIVINAS.Venta (
     Venta_Fecha_Hora   DATETIME2(6),
     Venta_Forma_Pago   INT,
     Venta_Total        NUMERIC(38,2),
+    CONSTRAINT CK_Venta_Total CHECK (Venta_Total >= 0),
     FOREIGN KEY (Venta_Nro_Local)    REFERENCES LAS_DIVINAS.Local(Local_Nro),
     FOREIGN KEY (Venta_Nro_Cliente)  REFERENCES LAS_DIVINAS.Cliente(Cliente_Nro),
     FOREIGN KEY (Venta_Nro_Empleado) REFERENCES LAS_DIVINAS.Empleado(Empleado_Nro),
@@ -280,6 +282,7 @@ CREATE TABLE LAS_DIVINAS.Item_Venta (
     Detalle_Venta_Cantidad        INT,
     Detalle_Venta_Precio_Unitario NUMERIC(38,2),
     Detalle_Venta_Subtotal        NUMERIC(38,2),
+    CONSTRAINT CK_Item_Venta_Cantidad CHECK (Detalle_Venta_Cantidad > 0),
     PRIMARY KEY (Venta_Nro, Producto_Codigo),
     FOREIGN KEY (Venta_Nro)       REFERENCES LAS_DIVINAS.Venta(Venta_Nro),
     FOREIGN KEY (Producto_Codigo) REFERENCES LAS_DIVINAS.Producto(Producto_Cod)
@@ -296,6 +299,7 @@ CREATE TABLE LAS_DIVINAS.Compra (
     Compra_Nro_Local     INT,
     Compra_Fecha         DATETIME2(6),
     Compra_Total         NUMERIC(38,2),
+    CONSTRAINT CK_Compra_Total CHECK (Compra_Total >= 0),
     FOREIGN KEY (Compra_Nro_Proveedor) REFERENCES LAS_DIVINAS.Proveedor(Proveedor_Cuit),
     FOREIGN KEY (Compra_Nro_Empleado)  REFERENCES LAS_DIVINAS.Empleado(Empleado_Nro),
     FOREIGN KEY (Compra_Nro_Local)     REFERENCES LAS_DIVINAS.Local(Local_Nro)
@@ -309,6 +313,7 @@ CREATE TABLE LAS_DIVINAS.Detalle_Compra (
     Detalle_Compra_Cantidad         INT,
     Detalle_Compra_Precio_Unitario  NUMERIC(38,2),
     Detalle_Compra_Subtotal         NUMERIC(38,2),
+    CONSTRAINT CK_Detalle_Compra_Cantidad CHECK (Detalle_Compra_Cantidad > 0),
     PRIMARY KEY (Detalle_Compra_Nro_Compra, Detalle_Compra_Cod_Producto),
     FOREIGN KEY (Detalle_Compra_Nro_Compra)   REFERENCES LAS_DIVINAS.Compra(Compra_Nro),
     FOREIGN KEY (Detalle_Compra_Cod_Producto) REFERENCES LAS_DIVINAS.Producto(Producto_Cod)
@@ -331,6 +336,7 @@ CREATE TABLE LAS_DIVINAS.Bicicleta_Alquiler (
     Bicicleta_Alquiler_Estado_Alquiler_Bicicleta VARCHAR(255),
     Bicicleta_Alquiler_Modelo_Bicicleta          INT,
     Bicicleta_Alquiler_Nro_Local                 INT,
+    CONSTRAINT CK_Bicicleta_Alquiler_Precios CHECK (Bicicleta_Alquiler_Precio_Por_Dia >= 0 AND Bicicleta_Alquiler_Precio_Por_Hora >= 0),
     FOREIGN KEY (Bicicleta_Alquiler_Estado_Alquiler_Bicicleta) REFERENCES LAS_DIVINAS.Estado_Alquiler_Bicicleta(Estado_Alquiler_Bicicleta),
     FOREIGN KEY (Bicicleta_Alquiler_Modelo_Bicicleta)             REFERENCES LAS_DIVINAS.Modelo_Bicicleta(Modelo_Bicicleta_Nro),
     FOREIGN KEY (Bicicleta_Alquiler_Nro_Local)                    REFERENCES LAS_DIVINAS.Local(Local_Nro)
@@ -356,6 +362,7 @@ CREATE TABLE LAS_DIVINAS.Alquiler (
     Alquiler_Estado_Alquiler        VARCHAR(255),
     Alquiler_Forma_Pago_Id          INT,
     Alquiler_Importe_Total          NUMERIC(38,2),
+    CONSTRAINT CK_Alquiler_Fechas CHECK (Alquiler_Fecha_Fin >= Alquiler_Fecha_Inicio AND (Alquiler_Fecha_Devolucion IS NULL OR Alquiler_Fecha_Devolucion >= Alquiler_Fecha_Inicio)),
     FOREIGN KEY (Alquiler_Nro_Cliente)            REFERENCES LAS_DIVINAS.Cliente(Cliente_Nro),
     FOREIGN KEY (Alquiler_Nro_Empleado)           REFERENCES LAS_DIVINAS.Empleado(Empleado_Nro),
     FOREIGN KEY (Alquiler_Nro_Bicicleta_Alquiler) REFERENCES LAS_DIVINAS.Bicicleta_Alquiler(Bicicleta_Alquiler_Nro_Serie),
@@ -389,6 +396,7 @@ CREATE TABLE LAS_DIVINAS.Reparacion (
     Reparacion_Precio_Mano_Obra         NUMERIC(38,2),
     Reparacion_Precio_Repuestos         NUMERIC(38,2),
     Reparacion_Precio_Total_Reparacion NUMERIC(38,2),
+    CONSTRAINT CK_Reparacion_Fechas CHECK (Reparacion_Fecha_Entrega_Estimada >= Reparacion_Fecha_Ingreso AND (Reparacion_Fecha_Entrega_Real IS NULL OR Reparacion_Fecha_Entrega_Real >= Reparacion_Fecha_Ingreso)),
     FOREIGN KEY (Reparacion_Nro_Cliente)       REFERENCES LAS_DIVINAS.Cliente(Cliente_Nro),
     FOREIGN KEY (Reparacion_Nro_Empleado)      REFERENCES LAS_DIVINAS.Empleado(Empleado_Nro),
     FOREIGN KEY (Reparacion_Nro_Bicicleta)     REFERENCES LAS_DIVINAS.Modelo_Bicicleta(Modelo_Bicicleta_Nro),
@@ -422,6 +430,7 @@ CREATE TABLE LAS_DIVINAS.Detalle_Reparacion (
     Detalle_Reparacion_Cantidad        INT,
     Detalle_Reparacion_Precio_Unitario NUMERIC(38,2),
     Detalle_Reparacion_Subtotal        NUMERIC(38,2),
+    CONSTRAINT CK_Detalle_Reparacion_Cantidad CHECK (Detalle_Reparacion_Cantidad > 0),
     PRIMARY KEY (Detalle_Reparacion_Nro_Reparacion, Detalle_Reparacion_Cod_Repuesto),
     FOREIGN KEY (Detalle_Reparacion_Nro_Reparacion) REFERENCES LAS_DIVINAS.Reparacion(Reparacion_Nro),
     FOREIGN KEY (Detalle_Reparacion_Cod_Repuesto)   REFERENCES LAS_DIVINAS.Repuesto(Repuesto_Cod)
@@ -538,7 +547,8 @@ BEGIN
 END;
 GO
  
--- Migra los empleados; su local es el local de las operaciones que atienden
+-- Migra los empleados; su local es el de sus ventas, compras y reparaciones
+-- (los alquileres no se usan porque aparecen gestionados en todos los locales)
 CREATE PROCEDURE LAS_DIVINAS.migrar_empleado AS
 BEGIN
  
@@ -573,6 +583,7 @@ BEGIN
     JOIN LAS_DIVINAS.Localidad l ON l.Localidad_Nombre = m.Empleado_Localidad AND l.Localidad_Provincia = m.Empleado_Provincia
     JOIN LAS_DIVINAS.Puesto p ON p.Puesto_Nombre = m.Empleado_Puesto_Empleado
     WHERE m.Empleado_Dni_Empleado IS NOT NULL
+      AND m.Alquiler_Nro_Alquiler IS NULL
  
 END;
 GO
@@ -970,6 +981,7 @@ END;
 GO
  
 -- Migra los alquileres vinculando cliente, empleado, bicicleta, local, estado y forma de pago
+-- (el empleado se busca sin exigir su local: hay alquileres gestionados en otros locales)
 CREATE PROCEDURE LAS_DIVINAS.migrar_alquiler AS
 BEGIN
  
@@ -1002,7 +1014,7 @@ BEGIN
     FROM gd_esquema.Maestra m
     JOIN LAS_DIVINAS.Local lo ON lo.Local_Nombre = m.Local_Nombre_Local
     JOIN LAS_DIVINAS.Cliente c ON c.Cliente_Dni = m.Cliente_Dni_Cliente AND c.Cliente_Nombre = m.Cliente_Nombre_Cliente AND c.Cliente_Apellido = m.Cliente_Apellido_Cliente
-    JOIN LAS_DIVINAS.Empleado e ON e.Empleado_Dni = m.Empleado_Dni_Empleado AND e.Empleado_Nombre = m.Empleado_Nombre_Empleado AND e.Empleado_Apellido = m.Empleado_Apellido_Empleado AND e.Empleado_Nro_Local = lo.Local_Nro
+    JOIN LAS_DIVINAS.Empleado e ON e.Empleado_Dni = m.Empleado_Dni_Empleado AND e.Empleado_Nombre = m.Empleado_Nombre_Empleado AND e.Empleado_Apellido = m.Empleado_Apellido_Empleado
     JOIN LAS_DIVINAS.Bicicleta_Alquiler b ON b.Bicicleta_Alquiler_Nro_Serie = m.Bicicleta_Alquiler_Nro_Serie_Bici_Alquiler
     JOIN LAS_DIVINAS.Estado_Alquiler ea ON ea.Estado_Alquiler = m.Estado_Alquiler_Estado_Alquiler
     JOIN LAS_DIVINAS.Forma_Pago fp ON fp.Forma_Pago_Descripcion = m.Forma_Pago_Forma_Pago
@@ -1142,9 +1154,6 @@ GO
 
 -- 4) Ejecución de la migración en orden de dependencias, dentro de una única transacción
 
--- Ante cualquier error, se aborta y deshace toda la migración
-SET XACT_ABORT ON;
-
 BEGIN TRANSACTION
  
     EXECUTE LAS_DIVINAS.migrar_provincia
@@ -1178,4 +1187,31 @@ BEGIN TRANSACTION
     EXECUTE LAS_DIVINAS.migrar_detalle_reparacion
  
 COMMIT TRANSACTION;
+GO
+
+-- 5) Triggers
+
+-- Impide alquilar una misma bicicleta en dos períodos que se superponen
+CREATE TRIGGER LAS_DIVINAS.tr_Alquiler_Sin_Superposicion
+ON LAS_DIVINAS.Alquiler
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN LAS_DIVINAS.Alquiler a
+          ON  a.Alquiler_Nro_Bicicleta_Alquiler = i.Alquiler_Nro_Bicicleta_Alquiler
+          AND a.Alquiler_Nro <> i.Alquiler_Nro
+          AND i.Alquiler_Fecha_Inicio < ISNULL(a.Alquiler_Fecha_Devolucion, a.Alquiler_Fecha_Fin)
+          AND a.Alquiler_Fecha_Inicio < ISNULL(i.Alquiler_Fecha_Devolucion, i.Alquiler_Fecha_Fin)
+    )
+    BEGIN
+        RAISERROR('La bicicleta ya está alquilada en ese período.', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END
+END;
 GO
