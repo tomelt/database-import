@@ -394,15 +394,15 @@ CREATE TABLE LAS_DIVINAS.Detalle_Reparacion (
 )
 GO
 
--- 2) Creación de Indices
+-- 2) Creacion de Indices
 
--- Búsqueda de clientes en la migración
+-- Busqueda de clientes en la migracion
 CREATE INDEX I_Cliente_Dni ON LAS_DIVINAS.Cliente (Cliente_Dni, Cliente_Nombre, Cliente_Apellido)
 
--- Búsqueda de empleados en la migración
+-- Busqueda de empleados en la migracion
 CREATE INDEX I_Empleado_Dni ON LAS_DIVINAS.Empleado (Empleado_Dni, Empleado_Nombre, Empleado_Apellido, Empleado_Nro_Local)
 
--- Búsqueda de modelos de bicicleta en la migración
+-- Busqueda de modelos de bicicleta en la migracion
 CREATE INDEX I_Modelo_Bicicleta ON LAS_DIVINAS.Modelo_Bicicleta (Modelo_Bicicleta_Modelo, Modelo_Bicicleta_Marca, Modelo_Bicicleta_Categoria_Bicicleta)
 
 -- Ventas por local y fecha
@@ -411,7 +411,7 @@ CREATE INDEX I_Venta_Local_Fecha ON LAS_DIVINAS.Venta (Venta_Nro_Local, Venta_Fe
 -- Compras por local y fecha
 CREATE INDEX I_Compra_Local_Fecha ON LAS_DIVINAS.Compra (Compra_Nro_Local, Compra_Fecha)
 
--- Alquileres de cada bicicleta (lo usa el trigger)
+-- Alquileres de cada bicicleta
 CREATE INDEX I_Alquiler_Bicicleta ON LAS_DIVINAS.Alquiler (Alquiler_Nro_Bicicleta_Alquiler, Alquiler_Fecha_Inicio)
 
 -- Alquileres por local y fecha
@@ -421,7 +421,7 @@ CREATE INDEX I_Alquiler_Local_Fecha ON LAS_DIVINAS.Alquiler (Alquiler_Nro_Local,
 CREATE INDEX I_Reparacion_Local_Fecha ON LAS_DIVINAS.Reparacion (Reparacion_Nro_Local, Reparacion_Fecha_Ingreso)
 GO
 
--- 3) Creación de Stored Procedures
+-- 3) Creacion de stored procedures
 
 -- Migra las provincias de locales, clientes, empleados y proveedores
 CREATE PROCEDURE LAS_DIVINAS.migrar_provincia AS
@@ -488,8 +488,7 @@ BEGIN
 END
 GO
 
--- Migra los empleados, su local es el de sus ventas, compras y reparaciones
--- (los alquileres no se usan porque aparecen gestionados en todos los locales)
+-- Migra los empleados
 CREATE PROCEDURE LAS_DIVINAS.migrar_empleado AS
 BEGIN
 
@@ -609,7 +608,7 @@ BEGIN
 END
 GO
 
--- Migra las categorías de bicicleta
+-- Migra las categorias de bicicleta
 CREATE PROCEDURE LAS_DIVINAS.migrar_categoria_bicicleta AS
 BEGIN
     INSERT INTO LAS_DIVINAS.Categoria_Bicicleta (Categoria_Bicicleta_Descripcion)
@@ -843,7 +842,7 @@ BEGIN
 END
 GO
 
--- Migra los estados posibles de las bicicletas
+-- Migra los estados de las bicicletas
 CREATE PROCEDURE LAS_DIVINAS.migrar_estado_alquiler_bicicleta AS
 BEGIN
 
@@ -855,7 +854,7 @@ BEGIN
 END
 GO
 
--- Migra las bicicletas de la flota de alquiler
+-- Migra las bicicletas de alquiler
 CREATE PROCEDURE LAS_DIVINAS.migrar_bicicleta_alquiler AS
 BEGIN
 
@@ -889,7 +888,7 @@ BEGIN
 END
 GO
 
--- Migra los estados posibles de un alquiler
+-- Migra los estados del alquiler
 CREATE PROCEDURE LAS_DIVINAS.migrar_estado_alquiler AS
 BEGIN
 
@@ -901,7 +900,6 @@ END
 GO
 
 -- Migra los alquileres
--- (el empleado se busca sin exigir su local: hay alquileres gestionados en otros locales)
 CREATE PROCEDURE LAS_DIVINAS.migrar_alquiler AS
 BEGIN
 
@@ -947,7 +945,7 @@ BEGIN
 END
 GO
 
--- Migra los estados posibles de una reparación
+-- Migra los estados de una reparación
 CREATE PROCEDURE LAS_DIVINAS.migrar_estado_reparacion AS
 BEGIN
 
@@ -1052,7 +1050,7 @@ BEGIN
 END
 GO
 
--- Migra los repuestos usados en cada reparación
+-- Migra los repuestos de reparaciones
 CREATE PROCEDURE LAS_DIVINAS.migrar_detalle_reparacion AS
 BEGIN
 
@@ -1073,7 +1071,7 @@ BEGIN
 END
 GO
 
--- 4) Ejecución de la migración
+-- 4) Migracion
 
 BEGIN TRANSACTION
 
@@ -1112,7 +1110,7 @@ GO
 
 -- 5) Triggers
 
--- Impide alquilar una misma bicicleta en dos períodos que se superponen
+-- Evita que se alquile una bicicleta al mismo tiempo
 CREATE TRIGGER LAS_DIVINAS.tr_Alquiler_Sin_Superposicion
 ON LAS_DIVINAS.Alquiler
 AFTER INSERT, UPDATE
