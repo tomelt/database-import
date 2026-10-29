@@ -1,4 +1,4 @@
-Curso: K3521, k3522, k3572
+Curso: K3521, K3522, K3572
 
 Número de grupo: 14
 
