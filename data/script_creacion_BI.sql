@@ -4,17 +4,17 @@ GO
 
 -- Dropeo de vistas
 
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Facturacion_Mensual_Ventas
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Ticket_Promedio_Ventas
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Porcentaje_Ventas_Tipo_Producto
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Promedio_Horas_Alquiler
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Top5_Categorias_Alquiladas
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Desvio_Promedio_Reparaciones
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Ranking_Categorias_Repuestos
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Porcentaje_Ingreso_Reparaciones
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Promedio_Unidades_Compradas
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Compras_Mensuales_Local
-DROP VIEW IF EXISTS LAS_DIVINAS.BI_VW_Facturacion_Mensual_Negocio
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Facturacion_Mensual_Ventas
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Ticket_Promedio_Ventas
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Porcentaje_Ventas_Tipo_Producto
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Promedio_Horas_Alquiler
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Top5_Categorias_Alquiladas
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Desvio_Promedio_Reparaciones
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Ranking_Categorias_Repuestos
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Porcentaje_Ingreso_Reparaciones
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Promedio_Unidades_Compradas
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Compras_Mensuales_Local
+DROP VIEW IF EXISTS LAS_DIVINAS.BI_View_Facturacion_Mensual_Negocio
 GO
 
 -- Dropeo de procedures
@@ -26,27 +26,28 @@ DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_dim_local
 DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_dim_categoria_bicicleta
 DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_dim_categoria_repuesto
 DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_dim_tipo_ingreso_reparacion
-DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_hecho_venta
-DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_hecho_alquiler
-DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_hecho_reparacion
-DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_hecho_ingreso_reparacion
-DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_hecho_repuesto_utilizado
-DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_hecho_compra
+DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_ventas
+DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_alquileres
+DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_reparaciones
+DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_ingresos_reparacion
+DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_repuestos_utilizados
+DROP PROCEDURE IF EXISTS LAS_DIVINAS.BI_cargar_compras
 GO
 
 -- Dropeo de funciones
 
 DROP FUNCTION IF EXISTS LAS_DIVINAS.BI_obtener_rango_etario
+DROP FUNCTION IF EXISTS LAS_DIVINAS.BI_fecha_en_dias
 GO
 
 -- Dropeo de tablas
 
-DROP TABLE IF EXISTS LAS_DIVINAS.BI_Hecho_Venta
-DROP TABLE IF EXISTS LAS_DIVINAS.BI_Hecho_Alquiler
-DROP TABLE IF EXISTS LAS_DIVINAS.BI_Hecho_Reparacion
-DROP TABLE IF EXISTS LAS_DIVINAS.BI_Hecho_Ingreso_Reparacion
-DROP TABLE IF EXISTS LAS_DIVINAS.BI_Hecho_Repuesto_Utilizado
-DROP TABLE IF EXISTS LAS_DIVINAS.BI_Hecho_Compra
+DROP TABLE IF EXISTS LAS_DIVINAS.BI_Ventas
+DROP TABLE IF EXISTS LAS_DIVINAS.BI_Alquileres
+DROP TABLE IF EXISTS LAS_DIVINAS.BI_Reparaciones
+DROP TABLE IF EXISTS LAS_DIVINAS.BI_Ingresos_Reparacion
+DROP TABLE IF EXISTS LAS_DIVINAS.BI_Repuestos_Utilizados
+DROP TABLE IF EXISTS LAS_DIVINAS.BI_Compras
 
 DROP TABLE IF EXISTS LAS_DIVINAS.BI_Dim_Tiempo
 DROP TABLE IF EXISTS LAS_DIVINAS.BI_Dim_Rango_Etario
@@ -66,7 +67,7 @@ CREATE TABLE LAS_DIVINAS.BI_Dim_Tiempo (
     Tiempo_Anio INT NOT NULL,
     Tiempo_Trimestre INT NOT NULL CHECK (Tiempo_Trimestre BETWEEN 1 AND 4),
     Tiempo_Mes INT NOT NULL CHECK (Tiempo_Mes BETWEEN 1 AND 12),
-    CONSTRAINT UQ_BI_Dim_Tiempo UNIQUE (Tiempo_Anio, Tiempo_Mes)
+    UNIQUE (Tiempo_Anio, Tiempo_Mes)
 )
 GO
 
@@ -110,11 +111,11 @@ CREATE TABLE LAS_DIVINAS.BI_Dim_Tipo_Ingreso_Reparacion (
 )
 GO
 
--- 2) Creacion de hechos
+-- 2) Creacion de tablas de medicion
 
 -- 2.1) Venta, Alquiler
 
-CREATE TABLE LAS_DIVINAS.BI_Hecho_Venta (
+CREATE TABLE LAS_DIVINAS.BI_Ventas (
     Tiempo_Id INT NOT NULL,
     Local_Id INT NOT NULL,
     Rango_Etario_Id INT NOT NULL,
@@ -130,7 +131,7 @@ CREATE TABLE LAS_DIVINAS.BI_Hecho_Venta (
 )
 GO
 
-CREATE TABLE LAS_DIVINAS.BI_Hecho_Alquiler (
+CREATE TABLE LAS_DIVINAS.BI_Alquileres (
     Tiempo_Id INT NOT NULL,
     Local_Id INT NOT NULL,
     Rango_Etario_Id INT NOT NULL,
@@ -148,7 +149,7 @@ GO
 
 -- 2.2) Reparacion, Ingreso_Reparacion, Repuesto_Utilizado
 
-CREATE TABLE LAS_DIVINAS.BI_Hecho_Reparacion (
+CREATE TABLE LAS_DIVINAS.BI_Reparaciones (
     Tiempo_Id INT NOT NULL,
     Local_Id INT NOT NULL,
     Rango_Etario_Id INT NOT NULL,
@@ -162,7 +163,7 @@ CREATE TABLE LAS_DIVINAS.BI_Hecho_Reparacion (
 )
 GO
 
-CREATE TABLE LAS_DIVINAS.BI_Hecho_Ingreso_Reparacion (
+CREATE TABLE LAS_DIVINAS.BI_Ingresos_Reparacion (
     Tiempo_Id INT NOT NULL,
     Local_Id INT NOT NULL,
     Tipo_Ingreso_Id INT NOT NULL,
@@ -174,7 +175,7 @@ CREATE TABLE LAS_DIVINAS.BI_Hecho_Ingreso_Reparacion (
 )
 GO
 
-CREATE TABLE LAS_DIVINAS.BI_Hecho_Repuesto_Utilizado (
+CREATE TABLE LAS_DIVINAS.BI_Repuestos_Utilizados (
     Tiempo_Id INT NOT NULL,
     Local_Id INT NOT NULL,
     Categoria_Repuesto_Id INT NOT NULL,
@@ -189,7 +190,7 @@ GO
 
 -- 2.3) Compra
 
-CREATE TABLE LAS_DIVINAS.BI_Hecho_Compra (
+CREATE TABLE LAS_DIVINAS.BI_Compras (
     Tiempo_Id INT NOT NULL,
     Local_Id INT NOT NULL,
     Tipo_Producto_Id INT NOT NULL,
@@ -214,12 +215,27 @@ BEGIN
     DECLARE @edad INT = -1
 
     IF @fecha_nac IS NOT NULL AND @fecha IS NOT NULL
-        SET @edad = DATEDIFF(YEAR, @fecha_nac, @fecha)
-                  - CASE WHEN DATEADD(YEAR, DATEDIFF(YEAR, @fecha_nac, @fecha), @fecha_nac) > @fecha
-                         THEN 1 ELSE 0 END
+    BEGIN
+        SET @edad = YEAR(@fecha) - YEAR(@fecha_nac)
+
+        IF MONTH(@fecha) < MONTH(@fecha_nac)
+           OR (MONTH(@fecha) = MONTH(@fecha_nac) AND DAY(@fecha) < DAY(@fecha_nac))
+            SET @edad = @edad - 1
+    END
 
     RETURN (SELECT Rango_Etario_Id FROM LAS_DIVINAS.BI_Dim_Rango_Etario
             WHERE @edad BETWEEN Rango_Etario_Edad_Minima AND Rango_Etario_Edad_Maxima)
+
+END
+GO
+
+-- Devuelve la fecha como cantidad de dias desde el 01/01/1900 (la hora queda como parte decimal)
+CREATE FUNCTION LAS_DIVINAS.BI_fecha_en_dias (@fecha DATETIME2(6))
+RETURNS DECIMAL(18,8)
+AS
+BEGIN
+
+    RETURN CAST(CAST(@fecha AS DATETIME) AS DECIMAL(18,8))
 
 END
 GO
@@ -320,10 +336,10 @@ END
 GO
 
 -- Carga las ventas por mes, local, rango etario y tipo de producto
-CREATE PROCEDURE LAS_DIVINAS.BI_cargar_hecho_venta AS
+CREATE PROCEDURE LAS_DIVINAS.BI_cargar_ventas AS
 BEGIN
 
-    INSERT INTO LAS_DIVINAS.BI_Hecho_Venta
+    INSERT INTO LAS_DIVINAS.BI_Ventas
         (Tiempo_Id, Local_Id, Rango_Etario_Id, Tipo_Producto_Id, Cantidad_Ventas, Cantidad_Unidades, Importe_Total)
     SELECT
         t.Tiempo_Id,
@@ -332,7 +348,7 @@ BEGIN
         x.Tipo_Producto_Id,
         COUNT(DISTINCT x.Venta_Nro),
         SUM(x.Cantidad),
-        ISNULL(SUM(x.Subtotal), 0)
+        SUM(x.Subtotal)
     FROM (
         SELECT
             v.Venta_Nro,
@@ -355,10 +371,10 @@ END
 GO
 
 -- Carga los alquileres por mes, local, rango etario y categoria de bicicleta
-CREATE PROCEDURE LAS_DIVINAS.BI_cargar_hecho_alquiler AS
+CREATE PROCEDURE LAS_DIVINAS.BI_cargar_alquileres AS
 BEGIN
 
-    INSERT INTO LAS_DIVINAS.BI_Hecho_Alquiler
+    INSERT INTO LAS_DIVINAS.BI_Alquileres
         (Tiempo_Id, Local_Id, Rango_Etario_Id, Categoria_Bicicleta_Id, Cantidad_Alquileres, Horas_Totales, Importe_Total)
     SELECT
         t.Tiempo_Id,
@@ -366,8 +382,8 @@ BEGIN
         x.Rango_Etario_Id,
         x.Categoria_Bicicleta_Id,
         COUNT(*),
-        ISNULL(SUM(x.Horas), 0),
-        ISNULL(SUM(x.Importe), 0)
+        SUM(x.Horas),
+        SUM(x.Importe)
     FROM (
         SELECT
             a.Alquiler_Nro_Local AS Local_Id,
@@ -375,8 +391,9 @@ BEGIN
             MONTH(a.Alquiler_Fecha_Inicio) AS Mes,
             LAS_DIVINAS.BI_obtener_rango_etario(c.Cliente_Fecha_Nac, a.Alquiler_Fecha_Inicio) AS Rango_Etario_Id,
             mb.Modelo_Bicicleta_Categoria_Bicicleta AS Categoria_Bicicleta_Id,
-            CAST(DATEDIFF(MINUTE, a.Alquiler_Fecha_Inicio,
-                          ISNULL(a.Alquiler_Fecha_Devolucion, a.Alquiler_Fecha_Fin)) / 60.0 AS NUMERIC(38,2)) AS Horas,
+            CAST((LAS_DIVINAS.BI_fecha_en_dias(CASE WHEN a.Alquiler_Fecha_Devolucion IS NULL THEN a.Alquiler_Fecha_Fin
+                                                    ELSE a.Alquiler_Fecha_Devolucion END)
+                  - LAS_DIVINAS.BI_fecha_en_dias(a.Alquiler_Fecha_Inicio)) * 24 AS NUMERIC(38,2)) AS Horas,
             a.Alquiler_Importe_Total AS Importe
         FROM LAS_DIVINAS.Alquiler a
         JOIN LAS_DIVINAS.Cliente c ON c.Cliente_Nro = a.Alquiler_Nro_Cliente
@@ -390,25 +407,26 @@ END
 GO
 
 -- Carga las reparaciones por mes, local y rango etario, con los dias de desvio de la entrega
-CREATE PROCEDURE LAS_DIVINAS.BI_cargar_hecho_reparacion AS
+CREATE PROCEDURE LAS_DIVINAS.BI_cargar_reparaciones AS
 BEGIN
 
-    INSERT INTO LAS_DIVINAS.BI_Hecho_Reparacion
+    INSERT INTO LAS_DIVINAS.BI_Reparaciones
         (Tiempo_Id, Local_Id, Rango_Etario_Id, Cantidad_Reparaciones, Cantidad_Entregadas, Dias_Desvio_Total)
     SELECT
         t.Tiempo_Id,
         x.Local_Id,
         x.Rango_Etario_Id,
         COUNT(*),
-        SUM(CASE WHEN x.Dias_Desvio IS NOT NULL THEN 1 ELSE 0 END),
-        ISNULL(SUM(x.Dias_Desvio), 0)
+        SUM(CASE WHEN x.Dias_Desvio IS NULL THEN 0 ELSE 1 END),
+        SUM(CASE WHEN x.Dias_Desvio IS NULL THEN 0 ELSE x.Dias_Desvio END)
     FROM (
         SELECT
             r.Reparacion_Nro_Local AS Local_Id,
             YEAR(r.Reparacion_Fecha_Ingreso) AS Anio,
             MONTH(r.Reparacion_Fecha_Ingreso) AS Mes,
             LAS_DIVINAS.BI_obtener_rango_etario(c.Cliente_Fecha_Nac, r.Reparacion_Fecha_Ingreso) AS Rango_Etario_Id,
-            DATEDIFF(DAY, r.Reparacion_Fecha_Entrega_Estimada, r.Reparacion_Fecha_Entrega_Real) AS Dias_Desvio
+            CAST(LAS_DIVINAS.BI_fecha_en_dias(CAST(r.Reparacion_Fecha_Entrega_Real AS DATE))
+                 - LAS_DIVINAS.BI_fecha_en_dias(CAST(r.Reparacion_Fecha_Entrega_Estimada AS DATE)) AS INT) AS Dias_Desvio
         FROM LAS_DIVINAS.Reparacion r
         JOIN LAS_DIVINAS.Cliente c ON c.Cliente_Nro = r.Reparacion_Nro_Cliente
     ) x
@@ -419,15 +437,15 @@ END
 GO
 
 -- Carga lo facturado en reparaciones por mes, local y tipo de ingreso (mano de obra o repuestos)
-CREATE PROCEDURE LAS_DIVINAS.BI_cargar_hecho_ingreso_reparacion AS
+CREATE PROCEDURE LAS_DIVINAS.BI_cargar_ingresos_reparacion AS
 BEGIN
 
-    INSERT INTO LAS_DIVINAS.BI_Hecho_Ingreso_Reparacion (Tiempo_Id, Local_Id, Tipo_Ingreso_Id, Importe_Total)
+    INSERT INTO LAS_DIVINAS.BI_Ingresos_Reparacion (Tiempo_Id, Local_Id, Tipo_Ingreso_Id, Importe_Total)
     SELECT
         t.Tiempo_Id,
         x.Local_Id,
         x.Tipo_Ingreso_Id,
-        ISNULL(SUM(x.Importe), 0)
+        SUM(x.Importe)
     FROM (
         SELECT r.Reparacion_Nro_Local AS Local_Id, r.Reparacion_Fecha_Ingreso AS Fecha,
                1 AS Tipo_Ingreso_Id, r.Reparacion_Precio_Mano_Obra AS Importe
@@ -444,17 +462,17 @@ END
 GO
 
 -- Carga los repuestos utilizados por mes, local y categoria de repuesto
-CREATE PROCEDURE LAS_DIVINAS.BI_cargar_hecho_repuesto_utilizado AS
+CREATE PROCEDURE LAS_DIVINAS.BI_cargar_repuestos_utilizados AS
 BEGIN
 
-    INSERT INTO LAS_DIVINAS.BI_Hecho_Repuesto_Utilizado
+    INSERT INTO LAS_DIVINAS.BI_Repuestos_Utilizados
         (Tiempo_Id, Local_Id, Categoria_Repuesto_Id, Cantidad_Unidades, Importe_Total)
     SELECT
         t.Tiempo_Id,
         r.Reparacion_Nro_Local,
         rp.Repuesto_Categoria_Repuesto_Id,
         SUM(dr.Detalle_Reparacion_Cantidad),
-        ISNULL(SUM(dr.Detalle_Reparacion_Subtotal), 0)
+        SUM(dr.Detalle_Reparacion_Subtotal)
     FROM LAS_DIVINAS.Detalle_Reparacion dr
     JOIN LAS_DIVINAS.Reparacion r ON r.Reparacion_Nro = dr.Detalle_Reparacion_Nro_Reparacion
     JOIN LAS_DIVINAS.Repuesto rp ON rp.Repuesto_Cod = dr.Detalle_Reparacion_Cod_Repuesto
@@ -466,10 +484,10 @@ END
 GO
 
 -- Carga las compras por mes, local y tipo de producto
-CREATE PROCEDURE LAS_DIVINAS.BI_cargar_hecho_compra AS
+CREATE PROCEDURE LAS_DIVINAS.BI_cargar_compras AS
 BEGIN
 
-    INSERT INTO LAS_DIVINAS.BI_Hecho_Compra
+    INSERT INTO LAS_DIVINAS.BI_Compras
         (Tiempo_Id, Local_Id, Tipo_Producto_Id, Cantidad_Compras, Cantidad_Unidades, Importe_Total)
     SELECT
         t.Tiempo_Id,
@@ -477,7 +495,7 @@ BEGIN
         p.Producto_Nro_Tipo_Producto,
         COUNT(DISTINCT c.Compra_Nro),
         SUM(dc.Detalle_Compra_Cantidad),
-        ISNULL(SUM(dc.Detalle_Compra_Subtotal), 0)
+        SUM(dc.Detalle_Compra_Subtotal)
     FROM LAS_DIVINAS.Compra c
     JOIN LAS_DIVINAS.Detalle_Compra dc ON dc.Detalle_Compra_Nro_Compra = c.Compra_Nro
     JOIN LAS_DIVINAS.Producto p ON p.Producto_Cod = dc.Detalle_Compra_Cod_Producto
@@ -499,12 +517,12 @@ BEGIN TRANSACTION
     EXECUTE LAS_DIVINAS.BI_cargar_dim_categoria_bicicleta
     EXECUTE LAS_DIVINAS.BI_cargar_dim_categoria_repuesto
     EXECUTE LAS_DIVINAS.BI_cargar_dim_tipo_ingreso_reparacion
-    EXECUTE LAS_DIVINAS.BI_cargar_hecho_venta
-    EXECUTE LAS_DIVINAS.BI_cargar_hecho_alquiler
-    EXECUTE LAS_DIVINAS.BI_cargar_hecho_reparacion
-    EXECUTE LAS_DIVINAS.BI_cargar_hecho_ingreso_reparacion
-    EXECUTE LAS_DIVINAS.BI_cargar_hecho_repuesto_utilizado
-    EXECUTE LAS_DIVINAS.BI_cargar_hecho_compra
+    EXECUTE LAS_DIVINAS.BI_cargar_ventas
+    EXECUTE LAS_DIVINAS.BI_cargar_alquileres
+    EXECUTE LAS_DIVINAS.BI_cargar_reparaciones
+    EXECUTE LAS_DIVINAS.BI_cargar_ingresos_reparacion
+    EXECUTE LAS_DIVINAS.BI_cargar_repuestos_utilizados
+    EXECUTE LAS_DIVINAS.BI_cargar_compras
 
 COMMIT TRANSACTION
 GO
@@ -512,27 +530,27 @@ GO
 -- 6) Creacion de vistas
 
 -- 1. Facturacion total mensual en ventas de cada local
-CREATE VIEW LAS_DIVINAS.BI_VW_Facturacion_Mensual_Ventas AS
+CREATE VIEW LAS_DIVINAS.BI_View_Facturacion_Mensual_Ventas AS
 SELECT
     l.Local_Nombre,
     t.Tiempo_Anio AS Anio,
     t.Tiempo_Mes AS Mes,
     SUM(hv.Importe_Total) AS Facturacion_Total
-FROM LAS_DIVINAS.BI_Hecho_Venta hv
+FROM LAS_DIVINAS.BI_Ventas hv
 JOIN LAS_DIVINAS.BI_Dim_Local l ON l.Local_Id = hv.Local_Id
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hv.Tiempo_Id
 GROUP BY l.Local_Nombre, t.Tiempo_Anio, t.Tiempo_Mes
 GO
 
 -- 2. Ticket promedio de venta mensual por tipo de producto y rango etario del cliente
-CREATE VIEW LAS_DIVINAS.BI_VW_Ticket_Promedio_Ventas AS
+CREATE VIEW LAS_DIVINAS.BI_View_Ticket_Promedio_Ventas AS
 SELECT
     t.Tiempo_Anio AS Anio,
     t.Tiempo_Mes AS Mes,
     tp.Tipo_Producto_Descripcion AS Tipo_Producto,
     r.Rango_Etario_Descripcion AS Rango_Etario,
-    CAST(SUM(hv.Importe_Total) / NULLIF(SUM(hv.Cantidad_Ventas), 0) AS NUMERIC(38,2)) AS Ticket_Promedio
-FROM LAS_DIVINAS.BI_Hecho_Venta hv
+    CAST(SUM(hv.Importe_Total) / SUM(hv.Cantidad_Ventas) AS NUMERIC(38,2)) AS Ticket_Promedio
+FROM LAS_DIVINAS.BI_Ventas hv
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hv.Tiempo_Id
 JOIN LAS_DIVINAS.BI_Dim_Tipo_Producto tp ON tp.Tipo_Producto_Id = hv.Tipo_Producto_Id
 JOIN LAS_DIVINAS.BI_Dim_Rango_Etario r ON r.Rango_Etario_Id = hv.Rango_Etario_Id
@@ -540,124 +558,151 @@ GROUP BY t.Tiempo_Anio, t.Tiempo_Mes, tp.Tipo_Producto_Descripcion, r.Rango_Etar
 GO
 
 -- 3. Porcentaje de ventas trimestrales segun tipo de producto por local
-CREATE VIEW LAS_DIVINAS.BI_VW_Porcentaje_Ventas_Tipo_Producto AS
+CREATE VIEW LAS_DIVINAS.BI_View_Porcentaje_Ventas_Tipo_Producto AS
 SELECT
     l.Local_Nombre,
     t.Tiempo_Anio AS Anio,
     t.Tiempo_Trimestre AS Trimestre,
     tp.Tipo_Producto_Descripcion AS Tipo_Producto,
     SUM(hv.Importe_Total) AS Importe_Ventas,
-    CAST(SUM(hv.Importe_Total) * 100.0
-         / NULLIF(SUM(SUM(hv.Importe_Total)) OVER (PARTITION BY l.Local_Nombre, t.Tiempo_Anio, t.Tiempo_Trimestre), 0)
-         AS NUMERIC(5,2)) AS Porcentaje
-FROM LAS_DIVINAS.BI_Hecho_Venta hv
+    CAST(SUM(hv.Importe_Total) * 100.0 / total.Total AS NUMERIC(5,2)) AS Porcentaje
+FROM LAS_DIVINAS.BI_Ventas hv
 JOIN LAS_DIVINAS.BI_Dim_Local l ON l.Local_Id = hv.Local_Id
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hv.Tiempo_Id
 JOIN LAS_DIVINAS.BI_Dim_Tipo_Producto tp ON tp.Tipo_Producto_Id = hv.Tipo_Producto_Id
-GROUP BY l.Local_Nombre, t.Tiempo_Anio, t.Tiempo_Trimestre, tp.Tipo_Producto_Descripcion
+JOIN (
+    SELECT hv2.Local_Id, t2.Tiempo_Anio, t2.Tiempo_Trimestre, SUM(hv2.Importe_Total) AS Total
+    FROM LAS_DIVINAS.BI_Ventas hv2
+    JOIN LAS_DIVINAS.BI_Dim_Tiempo t2 ON t2.Tiempo_Id = hv2.Tiempo_Id
+    GROUP BY hv2.Local_Id, t2.Tiempo_Anio, t2.Tiempo_Trimestre
+) total ON total.Local_Id = hv.Local_Id AND total.Tiempo_Anio = t.Tiempo_Anio AND total.Tiempo_Trimestre = t.Tiempo_Trimestre
+GROUP BY l.Local_Nombre, t.Tiempo_Anio, t.Tiempo_Trimestre, tp.Tipo_Producto_Descripcion, total.Total
 GO
 
 -- 4. Promedio de horas de alquiler de bicicletas por local y mes
-CREATE VIEW LAS_DIVINAS.BI_VW_Promedio_Horas_Alquiler AS
+CREATE VIEW LAS_DIVINAS.BI_View_Promedio_Horas_Alquiler AS
 SELECT
     l.Local_Nombre,
     t.Tiempo_Anio AS Anio,
     t.Tiempo_Mes AS Mes,
-    CAST(SUM(ha.Horas_Totales) / NULLIF(SUM(ha.Cantidad_Alquileres), 0) AS NUMERIC(38,2)) AS Promedio_Horas
-FROM LAS_DIVINAS.BI_Hecho_Alquiler ha
+    CAST(SUM(ha.Horas_Totales) / SUM(ha.Cantidad_Alquileres) AS NUMERIC(38,2)) AS Promedio_Horas
+FROM LAS_DIVINAS.BI_Alquileres ha
 JOIN LAS_DIVINAS.BI_Dim_Local l ON l.Local_Id = ha.Local_Id
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = ha.Tiempo_Id
 GROUP BY l.Local_Nombre, t.Tiempo_Anio, t.Tiempo_Mes
 GO
 
 -- 5. Top 5 categorias de bicicleta mas alquiladas por año
-CREATE VIEW LAS_DIVINAS.BI_VW_Top5_Categorias_Alquiladas AS
-SELECT Anio, Categoria_Bicicleta, Cantidad_Alquileres, Puesto
-FROM (
+CREATE VIEW LAS_DIVINAS.BI_View_Top5_Categorias_Alquiladas AS
+WITH Alquileres_Por_Categoria AS (
     SELECT
         t.Tiempo_Anio AS Anio,
         cb.Categoria_Bicicleta_Descripcion AS Categoria_Bicicleta,
-        SUM(ha.Cantidad_Alquileres) AS Cantidad_Alquileres,
-        RANK() OVER (PARTITION BY t.Tiempo_Anio ORDER BY SUM(ha.Cantidad_Alquileres) DESC) AS Puesto
-    FROM LAS_DIVINAS.BI_Hecho_Alquiler ha
+        SUM(ha.Cantidad_Alquileres) AS Cantidad_Alquileres
+    FROM LAS_DIVINAS.BI_Alquileres ha
     JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = ha.Tiempo_Id
     JOIN LAS_DIVINAS.BI_Dim_Categoria_Bicicleta cb ON cb.Categoria_Bicicleta_Id = ha.Categoria_Bicicleta_Id
     GROUP BY t.Tiempo_Anio, cb.Categoria_Bicicleta_Descripcion
+)
+SELECT Anio, Categoria_Bicicleta, Cantidad_Alquileres, Puesto
+FROM (
+    SELECT
+        a.Anio,
+        a.Categoria_Bicicleta,
+        a.Cantidad_Alquileres,
+        (SELECT COUNT(*) FROM Alquileres_Por_Categoria b
+         WHERE b.Anio = a.Anio AND b.Cantidad_Alquileres > a.Cantidad_Alquileres) + 1 AS Puesto
+    FROM Alquileres_Por_Categoria a
 ) ranking
 WHERE Puesto <= 5
 GO
 
 -- 6. Desvio promedio en dias entre la entrega estimada y la real de las reparaciones, por local y trimestre
-CREATE VIEW LAS_DIVINAS.BI_VW_Desvio_Promedio_Reparaciones AS
+CREATE VIEW LAS_DIVINAS.BI_View_Desvio_Promedio_Reparaciones AS
 SELECT
     l.Local_Nombre,
     t.Tiempo_Anio AS Anio,
     t.Tiempo_Trimestre AS Trimestre,
-    CAST(SUM(hr.Dias_Desvio_Total) * 1.0 / NULLIF(SUM(hr.Cantidad_Entregadas), 0) AS NUMERIC(10,2)) AS Desvio_Promedio_Dias
-FROM LAS_DIVINAS.BI_Hecho_Reparacion hr
+    CASE WHEN SUM(hr.Cantidad_Entregadas) = 0 THEN NULL
+         ELSE CAST(SUM(hr.Dias_Desvio_Total) * 1.0 / SUM(hr.Cantidad_Entregadas) AS NUMERIC(10,2))
+    END AS Desvio_Promedio_Dias
+FROM LAS_DIVINAS.BI_Reparaciones hr
 JOIN LAS_DIVINAS.BI_Dim_Local l ON l.Local_Id = hr.Local_Id
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hr.Tiempo_Id
 GROUP BY l.Local_Nombre, t.Tiempo_Anio, t.Tiempo_Trimestre
 GO
 
 -- 7. Ranking de categorias de repuestos mas utilizados por mes
-CREATE VIEW LAS_DIVINAS.BI_VW_Ranking_Categorias_Repuestos AS
+CREATE VIEW LAS_DIVINAS.BI_View_Ranking_Categorias_Repuestos AS
+WITH Repuestos_Por_Categoria AS (
+    SELECT
+        t.Tiempo_Anio AS Anio,
+        t.Tiempo_Mes AS Mes,
+        cr.Categoria_Repuesto_Descripcion AS Categoria_Repuesto,
+        SUM(hr.Cantidad_Unidades) AS Unidades_Utilizadas
+    FROM LAS_DIVINAS.BI_Repuestos_Utilizados hr
+    JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hr.Tiempo_Id
+    JOIN LAS_DIVINAS.BI_Dim_Categoria_Repuesto cr ON cr.Categoria_Repuesto_Id = hr.Categoria_Repuesto_Id
+    GROUP BY t.Tiempo_Anio, t.Tiempo_Mes, cr.Categoria_Repuesto_Descripcion
+)
 SELECT
-    t.Tiempo_Anio AS Anio,
-    t.Tiempo_Mes AS Mes,
-    cr.Categoria_Repuesto_Descripcion AS Categoria_Repuesto,
-    SUM(hr.Cantidad_Unidades) AS Unidades_Utilizadas,
-    RANK() OVER (PARTITION BY t.Tiempo_Anio, t.Tiempo_Mes ORDER BY SUM(hr.Cantidad_Unidades) DESC) AS Puesto
-FROM LAS_DIVINAS.BI_Hecho_Repuesto_Utilizado hr
-JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hr.Tiempo_Id
-JOIN LAS_DIVINAS.BI_Dim_Categoria_Repuesto cr ON cr.Categoria_Repuesto_Id = hr.Categoria_Repuesto_Id
-GROUP BY t.Tiempo_Anio, t.Tiempo_Mes, cr.Categoria_Repuesto_Descripcion
+    a.Anio,
+    a.Mes,
+    a.Categoria_Repuesto,
+    a.Unidades_Utilizadas,
+    (SELECT COUNT(*) FROM Repuestos_Por_Categoria b
+     WHERE b.Anio = a.Anio AND b.Mes = a.Mes AND b.Unidades_Utilizadas > a.Unidades_Utilizadas) + 1 AS Puesto
+FROM Repuestos_Por_Categoria a
 GO
 
 -- 8. Porcentaje de facturacion de reparaciones segun tipo de ingreso por trimestre
-CREATE VIEW LAS_DIVINAS.BI_VW_Porcentaje_Ingreso_Reparaciones AS
+CREATE VIEW LAS_DIVINAS.BI_View_Porcentaje_Ingreso_Reparaciones AS
 SELECT
     t.Tiempo_Anio AS Anio,
     t.Tiempo_Trimestre AS Trimestre,
     ti.Tipo_Ingreso_Descripcion AS Tipo_Ingreso,
     SUM(hi.Importe_Total) AS Importe,
-    CAST(SUM(hi.Importe_Total) * 100.0
-         / NULLIF(SUM(SUM(hi.Importe_Total)) OVER (PARTITION BY t.Tiempo_Anio, t.Tiempo_Trimestre), 0)
-         AS NUMERIC(5,2)) AS Porcentaje
-FROM LAS_DIVINAS.BI_Hecho_Ingreso_Reparacion hi
+    CAST(SUM(hi.Importe_Total) * 100.0 / total.Total AS NUMERIC(5,2)) AS Porcentaje
+FROM LAS_DIVINAS.BI_Ingresos_Reparacion hi
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hi.Tiempo_Id
 JOIN LAS_DIVINAS.BI_Dim_Tipo_Ingreso_Reparacion ti ON ti.Tipo_Ingreso_Id = hi.Tipo_Ingreso_Id
-GROUP BY t.Tiempo_Anio, t.Tiempo_Trimestre, ti.Tipo_Ingreso_Descripcion
+JOIN (
+    SELECT t2.Tiempo_Anio, t2.Tiempo_Trimestre, SUM(hi2.Importe_Total) AS Total
+    FROM LAS_DIVINAS.BI_Ingresos_Reparacion hi2
+    JOIN LAS_DIVINAS.BI_Dim_Tiempo t2 ON t2.Tiempo_Id = hi2.Tiempo_Id
+    GROUP BY t2.Tiempo_Anio, t2.Tiempo_Trimestre
+) total ON total.Tiempo_Anio = t.Tiempo_Anio AND total.Tiempo_Trimestre = t.Tiempo_Trimestre
+GROUP BY t.Tiempo_Anio, t.Tiempo_Trimestre, ti.Tipo_Ingreso_Descripcion, total.Total
 GO
 
 -- 9. Promedio de unidades compradas segun tipo de producto por trimestre
-CREATE VIEW LAS_DIVINAS.BI_VW_Promedio_Unidades_Compradas AS
+CREATE VIEW LAS_DIVINAS.BI_View_Promedio_Unidades_Compradas AS
 SELECT
     t.Tiempo_Anio AS Anio,
     t.Tiempo_Trimestre AS Trimestre,
     tp.Tipo_Producto_Descripcion AS Tipo_Producto,
-    CAST(SUM(hc.Cantidad_Unidades) * 1.0 / NULLIF(SUM(hc.Cantidad_Compras), 0) AS NUMERIC(10,2)) AS Promedio_Unidades
-FROM LAS_DIVINAS.BI_Hecho_Compra hc
+    CAST(SUM(hc.Cantidad_Unidades) * 1.0 / SUM(hc.Cantidad_Compras) AS NUMERIC(10,2)) AS Promedio_Unidades
+FROM LAS_DIVINAS.BI_Compras hc
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hc.Tiempo_Id
 JOIN LAS_DIVINAS.BI_Dim_Tipo_Producto tp ON tp.Tipo_Producto_Id = hc.Tipo_Producto_Id
 GROUP BY t.Tiempo_Anio, t.Tiempo_Trimestre, tp.Tipo_Producto_Descripcion
 GO
 
 -- 10. Importe total de compras mensuales por local
-CREATE VIEW LAS_DIVINAS.BI_VW_Compras_Mensuales_Local AS
+CREATE VIEW LAS_DIVINAS.BI_View_Compras_Mensuales_Local AS
 SELECT
     l.Local_Nombre,
     t.Tiempo_Anio AS Anio,
     t.Tiempo_Mes AS Mes,
     SUM(hc.Importe_Total) AS Importe_Total_Compras
-FROM LAS_DIVINAS.BI_Hecho_Compra hc
+FROM LAS_DIVINAS.BI_Compras hc
 JOIN LAS_DIVINAS.BI_Dim_Local l ON l.Local_Id = hc.Local_Id
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = hc.Tiempo_Id
 GROUP BY l.Local_Nombre, t.Tiempo_Anio, t.Tiempo_Mes
 GO
 
 -- 11. Facturacion mensual del negocio (ventas + alquileres + reparaciones) por local
-CREATE VIEW LAS_DIVINAS.BI_VW_Facturacion_Mensual_Negocio AS
+CREATE VIEW LAS_DIVINAS.BI_View_Facturacion_Mensual_Negocio AS
 SELECT
     l.Local_Nombre,
     t.Tiempo_Anio AS Anio,
@@ -669,13 +714,13 @@ SELECT
 FROM (
     SELECT Tiempo_Id, Local_Id, Importe_Total AS Ventas,
            CAST(0 AS NUMERIC(38,2)) AS Alquileres, CAST(0 AS NUMERIC(38,2)) AS Reparaciones
-    FROM LAS_DIVINAS.BI_Hecho_Venta
+    FROM LAS_DIVINAS.BI_Ventas
     UNION ALL
     SELECT Tiempo_Id, Local_Id, 0, Importe_Total, 0
-    FROM LAS_DIVINAS.BI_Hecho_Alquiler
+    FROM LAS_DIVINAS.BI_Alquileres
     UNION ALL
     SELECT Tiempo_Id, Local_Id, 0, 0, Importe_Total
-    FROM LAS_DIVINAS.BI_Hecho_Ingreso_Reparacion
+    FROM LAS_DIVINAS.BI_Ingresos_Reparacion
 ) x
 JOIN LAS_DIVINAS.BI_Dim_Local l ON l.Local_Id = x.Local_Id
 JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Id = x.Tiempo_Id
