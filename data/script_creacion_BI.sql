@@ -272,11 +272,11 @@ BEGIN
     INSERT INTO LAS_DIVINAS.BI_Dim_Rango_Etario
         (Rango_Etario_Id, Rango_Etario_Descripcion, Rango_Etario_Edad_Minima, Rango_Etario_Edad_Maxima)
     VALUES
-        (1, 'Hasta 25',      0,  25),
+        (1, 'Hasta 25', 0,  25),
         (2, 'Entre 26 y 35', 26, 35),
         (3, 'Entre 36 y 50', 36, 50),
         (4, 'Mayores de 50', 51, 200),
-        (5, 'Sin datos',     -1, -1)
+        (5, 'Sin datos', -1, -1)
 
 END
 GO
@@ -391,9 +391,12 @@ BEGIN
             MONTH(a.Alquiler_Fecha_Inicio) AS Mes,
             LAS_DIVINAS.BI_obtener_rango_etario(c.Cliente_Fecha_Nac, a.Alquiler_Fecha_Inicio) AS Rango_Etario_Id,
             mb.Modelo_Bicicleta_Categoria_Bicicleta AS Categoria_Bicicleta_Id,
-            CAST((LAS_DIVINAS.BI_fecha_en_dias(CASE WHEN a.Alquiler_Fecha_Devolucion IS NULL THEN a.Alquiler_Fecha_Fin
-                                                    ELSE a.Alquiler_Fecha_Devolucion END)
-                  - LAS_DIVINAS.BI_fecha_en_dias(a.Alquiler_Fecha_Inicio)) * 24 AS NUMERIC(38,2)) AS Horas,
+            CAST(
+                (LAS_DIVINAS.BI_fecha_en_dias(
+                    CASE WHEN a.Alquiler_Fecha_Devolucion IS NULL THEN a.Alquiler_Fecha_Fin
+                    ELSE a.Alquiler_Fecha_Devolucion END)
+                  - LAS_DIVINAS.BI_fecha_en_dias(a.Alquiler_Fecha_Inicio)) * 24 AS NUMERIC(38,2)
+            ) AS Horas,
             a.Alquiler_Importe_Total AS Importe
         FROM LAS_DIVINAS.Alquiler a
         JOIN LAS_DIVINAS.Cliente c ON c.Cliente_Nro = a.Alquiler_Nro_Cliente
@@ -425,8 +428,10 @@ BEGIN
             YEAR(r.Reparacion_Fecha_Ingreso) AS Anio,
             MONTH(r.Reparacion_Fecha_Ingreso) AS Mes,
             LAS_DIVINAS.BI_obtener_rango_etario(c.Cliente_Fecha_Nac, r.Reparacion_Fecha_Ingreso) AS Rango_Etario_Id,
-            CAST(LAS_DIVINAS.BI_fecha_en_dias(CAST(r.Reparacion_Fecha_Entrega_Real AS DATE))
-                 - LAS_DIVINAS.BI_fecha_en_dias(CAST(r.Reparacion_Fecha_Entrega_Estimada AS DATE)) AS INT) AS Dias_Desvio
+            CAST(
+                LAS_DIVINAS.BI_fecha_en_dias(CAST(r.Reparacion_Fecha_Entrega_Real AS DATE))
+                 - LAS_DIVINAS.BI_fecha_en_dias(CAST(r.Reparacion_Fecha_Entrega_Estimada AS DATE)) AS INT
+            ) AS Dias_Desvio
         FROM LAS_DIVINAS.Reparacion r
         JOIN LAS_DIVINAS.Cliente c ON c.Cliente_Nro = r.Reparacion_Nro_Cliente
     ) x
@@ -476,8 +481,7 @@ BEGIN
     FROM LAS_DIVINAS.Detalle_Reparacion dr
     JOIN LAS_DIVINAS.Reparacion r ON r.Reparacion_Nro = dr.Detalle_Reparacion_Nro_Reparacion
     JOIN LAS_DIVINAS.Repuesto rp ON rp.Repuesto_Cod = dr.Detalle_Reparacion_Cod_Repuesto
-    JOIN LAS_DIVINAS.BI_Dim_Tiempo t
-    ON t.Tiempo_Anio = YEAR(r.Reparacion_Fecha_Ingreso) AND t.Tiempo_Mes = MONTH(r.Reparacion_Fecha_Ingreso)
+    JOIN LAS_DIVINAS.BI_Dim_Tiempo t ON t.Tiempo_Anio = YEAR(r.Reparacion_Fecha_Ingreso) AND t.Tiempo_Mes = MONTH(r.Reparacion_Fecha_Ingreso)
     GROUP BY t.Tiempo_Id, r.Reparacion_Nro_Local, rp.Repuesto_Categoria_Repuesto_Id
 
 END
